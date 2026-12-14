@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { watch } from 'chokidar';
 import type { Settings } from './config.js';
-import { exclusion } from './scan.js';
+import { exclusion, IgnoreIndex } from './scan.js';
 
 // One owner of the scan and publication lifecycle. Changes arriving during
 // a scan mark it dirty, without spawning more simultaneous scans.
@@ -57,13 +57,15 @@ export function observe(
   fail: (error: unknown) => void,
 ) {
   const exclude = exclusion(settings);
+  let rules = new IgnoreIndex();
+  const normalize = (filename: string) => path.relative(root, filename).split(path.sep).join('/');
   const watcher = watch(root, {
     ignoreInitial: true,
     followSymlinks: false,
     atomic: 100,
     ignored: (filename, stat) => {
-      const relative = path.relative(root, filename).split(path.sep).join('/');
-      if (!relative) return false;
+      const relative = normalize(filename);
+      if (!relative || relative.startsWith('../') || relative === '..') return false;
       if (skip?.(filename)) return true;
       if (settings.git && (relative === '.git' || relative.startsWith('.git/'))) {
         return !/^\.git(?:\/(?:HEAD|packed-refs|refs(?:\/.*)?))?$/.test(relative);
@@ -71,8 +73,22 @@ export function observe(
       return exclude(relative + (stat?.isDirectory() ? '/' : ''));
     },
   });
-  watcher.on('error', fail).on('all', request);
+  watcher.on('error', fail).on('all', (event, filename) => {
+    const relative = normalize(filename);
+    const dir = event === 'addDir' || event === 'unlinkDir';
+    const name = path.basename(filename);
+    if (
+      !relative ||
+      name === '.gitignore' ||
+      relative.startsWith('.git/') ||
+      !rules.ignores(relative + (dir ? '/' : ''))
+    )
+      request();
+  });
   return {
+    setRules: (index: IgnoreIndex) => {
+      rules = index;
+    },
     ready: new Promise<void>((resolve) => watcher.once('ready', resolve)),
     close: () => watcher.close(),
   };

@@ -7,7 +7,7 @@ import {
   clip,
   sections,
   summary,
-  scope,
+  count,
   gitSummary,
   amount,
   type Section,
@@ -35,9 +35,12 @@ function views(r: Report): Section[] {
         ['Duplicate groups', String(r.duplicates.groups.length)],
         ['Version differences', String(r.dependencies.drift.length)],
         ['Warnings', String(r.warnings.length)],
-        ...scope(r)
-          .split(' · ')
-          .map((item) => [item.slice(item.indexOf(' ') + 1), item.split(' ')[0]!]),
+        ['Blank lines', count(r.totals.blank)],
+        ['Binary files', count(r.totals.binary)],
+        ['Excluded entries', count(r.skipped.excluded)],
+        ['Oversized files', count(r.skipped.oversized)],
+        ['Special entries', count(r.skipped.special)],
+        ['Unreadable entries', count(r.skipped.unreadable)],
       ],
     },
     ...sections(r),
@@ -192,7 +195,9 @@ export function Dashboard({ report, watch, color, onRefresh, status }: Dashboard
   const hint =
     columns >= 83
       ? '← → section   ↑ ↓ row   / filter   enter detail   esc back   r refresh   q quit'
-      : '← → view  ↑ ↓ row  / find  q quit';
+      : columns >= 67
+        ? '← → view  ↑ ↓ row  / find  enter detail  esc back  r refresh  q quit'
+        : '← → view  ↑ ↓ row  / find  q quit';
   const stamp = report.generatedAt.slice(11, 19) + ' UTC';
   const description = editing || query ? `/ ${query}${editing ? '▏' : ''}` : current.description;
   const label = `${index + 1}/${all.length}  ${current.title}  ·  ${filtered.length ? selected + 1 : 0}/${filtered.length}`;

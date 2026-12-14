@@ -1,5 +1,5 @@
 import { constants, type Dirent } from 'node:fs';
-import { lstat, open, readdir, readFile } from 'node:fs/promises';
+import { open, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import ignore, { type Ignore } from 'ignore';
 import type { Settings } from './config.js';
@@ -28,18 +28,8 @@ const common = [
   '.repolens-reports/',
 ];
 const patterns = () => ignore({ ignorecase: process.platform === 'win32' });
-const builtins = patterns().add(common);
-
-interface Scope {
-  prefix: string;
-  rules: Ignore;
-}
-interface Directory {
-  prefix: string;
-  scopes: Scope[];
-}
-
 export function exclusion(settings: Settings) {
+  const builtins = patterns().add(common);
   const extra = patterns().add(settings.exclude);
   return (relative: string) => {
     if (/(^|\/)\.(git|hg|svn)(\/|$)/i.test(relative)) return true;
@@ -48,16 +38,31 @@ export function exclusion(settings: Settings) {
   };
 }
 
-function ignored(scopes: Scope[], relative: string): boolean {
-  for (let i = scopes.length - 1; i >= 0; i--) {
-    const { prefix, rules } = scopes[i]!;
-    const result = rules.test(relative.slice(prefix.length));
-    if (result.ignored || result.unignored) return result.ignored;
+// One index per snapshot. Watch events use the last completed scan's rules
+// while a new scan builds its replacement, including any new negations.
+export class IgnoreIndex {
+  private readonly scopes = new Map<string, Ignore>();
+  add(prefix: string, source: string) {
+    this.scopes.set(prefix, patterns().add(source));
   }
-  return false;
+  ignores(relative: string): boolean {
+    if (!this.scopes.size) return false;
+    let end = relative.length - 1;
+    for (;;) {
+      const start = relative.lastIndexOf('/', end - 1) + 1;
+      const rules = this.scopes.get(relative.slice(0, start));
+      if (rules) {
+        const result = rules.test(relative.slice(start));
+        if (result.ignored || result.unignored) return result.ignored;
+      }
+      if (!start) return false;
+      end = start - 1;
+    }
+  }
 }
 
 export interface ScanHooks {
+  ignores?: IgnoreIndex;
   skip?: (absolute: string) => boolean;
   progress?: (files: number) => void;
   signal?: AbortSignal;
@@ -78,7 +83,9 @@ async function readBounded(filename: string, limit: number): Promise<Buffer | un
     constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
   );
   try {
-    const { size } = await handle.stat();
+    const stat = await handle.stat();
+    if (!stat.isFile()) throw new Error('Not a regular file');
+    const { size } = stat;
     if (size > limit) return;
     const buffer = Buffer.allocUnsafe(size);
     let offset = 0;
@@ -102,7 +109,8 @@ export async function scan(
 ): Promise<Skipped> {
   const skip = exclusion(settings);
   const skipped: Skipped = { excluded: 0, special: 0, oversized: 0, unreadable: 0 };
-  const stack: Directory[] = [{ prefix: '', scopes: [] }];
+  const stack = [''];
+  const ignores = hooks.ignores ?? new IgnoreIndex();
   let files = 0;
   function failure(relative: string, error: unknown) {
     skipped.unreadable++;
@@ -110,7 +118,7 @@ export async function scan(
   }
   while (stack.length) {
     hooks.signal?.throwIfAborted();
-    const { prefix, scopes } = stack.pop()!;
+    const prefix = stack.pop()!;
     let entries: Dirent[];
     try {
       entries = await readdir(path.join(root, prefix), { withFileTypes: true });
@@ -119,13 +127,13 @@ export async function scan(
       failure(prefix, error);
       continue;
     }
-    let active = scopes;
     if (settings.gitignore && entries.some((e) => e.name === '.gitignore' && e.isFile())) {
       const relative = prefix + '.gitignore';
       const file = path.join(root, relative);
       try {
-        if ((await lstat(file)).size > 1048576) throw new Error('Too large');
-        active = scopes.concat({ prefix, rules: patterns().add(await readFile(file, 'utf8')) });
+        const data = await readBounded(file, 1048576);
+        if (!data) warnings.push({ path: relative, message: 'Ignore rules exceed 1 MiB' });
+        else ignores.add(prefix, data.toString('utf8'));
       } catch (error) {
         warnings.push({
           path: relative,
@@ -140,10 +148,10 @@ export async function scan(
         const entry = entries[next++]!;
         const relative = prefix + entry.name + (entry.isDirectory() ? '/' : '');
         const absolute = path.join(root, relative);
-        if (skip(relative) || ignored(active, relative) || hooks.skip?.(absolute)) {
+        if (skip(relative) || ignores.ignores(relative) || hooks.skip?.(absolute)) {
           skipped.excluded++;
         } else if (entry.isDirectory()) {
-          stack.push({ prefix: relative, scopes: active });
+          stack.push(relative);
         } else if (entry.isFile()) {
           let data;
           try {

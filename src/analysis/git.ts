@@ -77,7 +77,16 @@ export async function gitHistory(
   const git = async (...args: string[]) => {
     const result = await exec(
       'git',
-      ['--no-pager', '-c', 'core.fsmonitor=false', '-c', 'log.showSignature=false', ...args],
+      [
+        '--no-pager',
+        '-c',
+        'color.ui=false',
+        '-c',
+        'core.fsmonitor=false',
+        '-c',
+        'log.showSignature=false',
+        ...args,
+      ],
       {
         cwd: root,
         timeout: 15000,

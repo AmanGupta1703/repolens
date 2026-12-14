@@ -3,8 +3,9 @@ import type { Report } from './core/analyze.js';
 import { analyze } from './core/analyze.js';
 import type { Settings } from './core/config.js';
 import { errorMessage } from './core/util.js';
+import { IgnoreIndex } from './core/scan.js';
 import { observe, RefreshQueue } from './core/watch.js';
-import { clean, clip } from './output/presentation.js';
+import { clean, clip, amount } from './output/presentation.js';
 import { destination, serialize, type Format } from './output/report.js';
 import { terminal } from './output/terminal.js';
 import type { openDashboard } from './ui/dashboard.js';
@@ -95,8 +96,10 @@ export async function runSession(
         }, 120)
       : undefined;
     let report: Report;
+    const ignores = new IgnoreIndex();
     try {
       report = await analyze(root, settings, {
+        ignores,
         skip: writer?.matches,
         signal: abort.signal,
         progress: (n) => {
@@ -108,13 +111,14 @@ export async function runSession(
       if (shown) process.stderr.write('\r\x1b[2K');
     }
     if (abort.signal.aborted) return;
+    watcher?.setRules(ignores);
     if (format !== 'terminal') {
       const data = serialize(report, format);
       if (writer) {
         await writer.write(data);
         if (!interactive)
           note(
-            `RepoLens  Wrote ${output}  ·  ${report.totals.files} files  ·  ${report.warnings.length} warnings`,
+            `RepoLens  Wrote ${output}  ·  ${amount(report.totals.files, 'file')}  ·  ${amount(report.warnings.length, 'warning')}`,
           );
       } else if (!process.stdout.write(data)) await once(process.stdout, 'drain');
     }

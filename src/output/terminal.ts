@@ -44,8 +44,8 @@ export function terminal(r: Report, { width, color, limit }: TerminalOptions): s
     const stats =
       percent(lang.lines, totals.lines).padStart(6) +
       '  ' +
-      count(lang.lines).padStart(7) +
-      ' lines  ' +
+      amount(lang.lines, 'line').padStart(13) +
+      '  ' +
       amount(lang.files, 'file');
     if (w < 45) row(`  ${lang.name}  ${percent(lang.lines, totals.lines)}`);
     else lines.push(label + bar + clip(stats, w - label.length - (barWidth ? barWidth + 2 : 0)));
@@ -89,7 +89,7 @@ export function terminal(r: Report, { width, color, limit }: TerminalOptions): s
       );
   }
 
-  section('Git', gitSummary(r));
+  section('Git', gitSummary(r).replace(/^Git history /, ''));
   if (git.state === 'available' && git.recent[0]) {
     const commit = git.recent[0];
     row(`  ${commit.hash.slice(0, 8)}  ${commit.author}  ·  ${commit.subject}`);
