@@ -1,0 +1,38 @@
+import path from 'node:path';
+import { render, cleanup } from 'ink-testing-library';
+import { it, expect, vi, afterEach } from 'vitest';
+import { Dashboard } from '../../src/ui/dashboard.js';
+import { defaults } from '../../src/core/config.js';
+import { analyze } from '../../src/core/analyze.js';
+
+afterEach(cleanup);
+it('supports navigation, filtering, row details, refresh, and live snapshots', async () => {
+  const report = await analyze(path.resolve('tests/fixtures/market'), { ...defaults, git: false });
+  const onRefresh = vi.fn();
+  const props = { report, onRefresh, color: false, watch: true };
+  const { lastFrame, stdin, rerender } = render(<Dashboard {...props} />);
+  const shows = async (value: string) => vi.waitFor(() => expect(lastFrame()).toContain(value));
+  await shows('Overview');
+  await shows('LIVE');
+  stdin.write('l');
+  await shows('2/10  Languages');
+  stdin.write('8');
+  await shows('npm/zod');
+  stdin.write('/');
+  await shows('Type to filter');
+  stdin.write('zod');
+  await shows('1/2');
+  expect(lastFrame()).not.toContain('npm/vite');
+  stdin.write('\r');
+  await shows('q quit');
+  stdin.write('j');
+  await shows('2/2');
+  stdin.write('\r');
+  await shows('packages/shared/package.json');
+  stdin.write('r');
+  await vi.waitFor(() => expect(onRefresh).toHaveBeenCalledOnce());
+  rerender(<Dashboard {...props} status="Refreshing…" />);
+  await shows('Refreshing…');
+  await shows('packages/shared/package.json');
+  stdin.write('q');
+});

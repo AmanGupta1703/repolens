@@ -25,7 +25,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bench": "tsx bench/scan.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "pretest": "npm run build",
+    "precoverage": "npm run build",
+    "pretest:watch": "npm run build"
   },
   "dependencies": {
     "chalk": "^5.6.2",
