@@ -1,0 +1,6 @@
+{
+  "name": "market",
+  "private": true,
+  "workspaces": ["packages/*", "apps/shop"],
+  "devDependencies": { "typescript": "~5.7.0" }
+}

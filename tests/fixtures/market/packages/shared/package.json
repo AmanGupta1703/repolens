@@ -1,0 +1,5 @@
+{
+  "name": "@market/shared",
+  "version": "1.2.0",
+  "dependencies": { "zod": "^4.0.0" }
+}
