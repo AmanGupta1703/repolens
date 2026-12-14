@@ -1,0 +1,5 @@
+dist
+coverage
+tests/fixtures
+package-lock.json
+.repolens-reports
