@@ -46,7 +46,7 @@ Rules are independent. A line can trigger several findings. Checks inspect plain
 
 ## Git history
 
-Git analysis follows the current HEAD and applies the scan directory as a path restriction. The file scanner's exclusions do not filter history. Git's own history simplification and a shallow clone can affect the sample. A repository with an unborn branch returns zero commits. A detached checkout is labeled `detached HEAD`. Non-repository directories remain usable. Missing Git and unexpected Git errors generate a warning.
+Git analysis follows the current HEAD. At the worktree root this includes merges and empty commits. In a subdirectory it restricts the history to that path. The file scanner's exclusions do not filter history. Git's own history simplification and a shallow clone can affect the sample. A repository with an unborn branch returns zero commits. A detached checkout is labeled `detached HEAD`. Non-repository directories remain usable. Missing Git and unexpected Git errors generate a warning.
 
 The history sample is bounded by `historyLimit`. One additional commit is requested to determine truncation. The report retains the latest ten subjects in the sample. Contributor counts group by raw author name, so users with equal names are merged. Monthly totals use each commit's committer date in its recorded time zone. The Git subprocess timeout is 15 seconds per invocation and captured output is capped at 16 MiB. Lower the sample size if history is too large.
 

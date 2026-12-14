@@ -99,8 +99,9 @@ export async function gitHistory(
     return result.stdout;
   };
   try {
-    if ((await git('rev-parse', '--is-inside-work-tree')).trim() !== 'true')
-      return { state: 'outside' };
+    const location = await git('rev-parse', '--is-inside-work-tree', '--show-prefix');
+    const [inside, prefix] = location.split(/\r?\n/);
+    if (inside !== 'true') return { state: 'outside' };
     const branch = (await git('branch', '--show-current')).trim() || 'detached HEAD';
     try {
       await git('rev-parse', '--verify', '--quiet', 'HEAD');
@@ -123,8 +124,9 @@ export async function gitHistory(
       '-n',
       String(limit + 1),
       'HEAD',
+      // A root-level pathspec would simplify history and drop empty commits.
       '--',
-      '.',
+      ...(prefix ? ['.'] : []),
     );
     return aggregateHistory(branch, log, limit);
   } catch (error) {

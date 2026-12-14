@@ -79,10 +79,11 @@ it('handles unborn branches, limited and detached history and path scoping', asy
     truncated: false,
     recent: [{ subject: 'first' }],
   });
+  git('commit', '--allow-empty', '-m', 'release marker');
   git('checkout', '--detach');
   expect((await analyze(root, defaults)).git).toMatchObject({
-    commits: 2,
-    authors: [{ name: 'Dev', commits: 2 }],
+    commits: 3,
+    authors: [{ name: 'Dev', commits: 3 }],
     branch: 'detached HEAD',
   });
 });
