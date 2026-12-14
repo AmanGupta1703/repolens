@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoLens configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "exclude": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(?=[^\\r\\n\\u0000]*\\S)[^\\r\\n\\u0000]+$" },
+      "default": [],
+      "description": "Git-style patterns relative to the scan root."
+    },
+    "gitignore": {
+      "type": "boolean",
+      "default": true,
+      "description": "Honor .gitignore files within the scan root."
+    },
+    "defaults": {
+      "type": "boolean",
+      "default": true,
+      "description": "Skip common dependency, build and cache directories."
+    },
+    "git": { "type": "boolean", "default": true, "description": "Collect local Git history." },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "default": 8,
+      "description": "Maximum simultaneous file reads."
+    },
+    "maxFileBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 67108864,
+      "default": 2097152,
+      "description": "Skip files larger than this many bytes."
+    },
+    "maxLineLength": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000,
+      "default": 120,
+      "description": "Maximum UTF-16 code units in a line."
+    },
+    "maxFileLines": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "default": 500,
+      "description": "Maximum physical lines per file."
+    },
+    "historyLimit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 500,
+      "description": "Maximum number of Git commits to sample."
+    }
+  }
+}
