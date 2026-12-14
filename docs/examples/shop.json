@@ -1,0 +1,5 @@
+{
+  "$schema": "../../repolens.schema.json",
+  "exclude": ["apps/worker/"],
+  "git": false
+}

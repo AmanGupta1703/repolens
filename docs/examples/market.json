@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "repository": "market",
+  "generatedAt": "2026-12-14T12:21:33.840Z",
+  "settings": {
+    "concurrency": 8,
+    "maxFileBytes": 2097152,
+    "maxLineLength": 120,
+    "maxFileLines": 500,
+    "historyLimit": 500,
+    "exclude": [],
+    "gitignore": true,
+    "git": false,
+    "defaults": true
+  },
+  "totals": {
+    "files": 11,
+    "bytes": 1344,
+    "lines": 45,
+    "blank": 4,
+    "binary": 0
+  },
+  "skipped": {
+    "excluded": 0,
+    "special": 0,
+    "oversized": 0,
+    "unreadable": 0
+  },
+  "languages": [
+    {
+      "name": "JSON",
+      "files": 3,
+      "bytes": 371,
+      "lines": 16,
+      "blank": 0
+    },
+    {
+      "name": "TypeScript",
+      "files": 3,
+      "bytes": 492,
+      "lines": 10,
+      "blank": 1
+    },
+    {
+      "name": "Python",
+      "files": 1,
+      "bytes": 86,
+      "lines": 6,
+      "blank": 2
+    },
+    {
+      "name": "XML",
+      "files": 1,
+      "bytes": 207,
+      "lines": 4,
+      "blank": 0
+    },
+    {
+      "name": "Markdown",
+      "files": 1,
+      "bytes": 84,
+      "lines": 3,
+      "blank": 1
+    },
+    {
+      "name": "Plain text",
+      "files": 1,
+      "bytes": 82,
+      "lines": 3,
+      "blank": 0
+    },
+    {
+      "name": "Git ignore",
+      "files": 1,
+      "bytes": 22,
+      "lines": 3,
+      "blank": 0
+    }
+  ],
+  "largest": [
+    {
+      "path": "assets/logo.svg",
+      "bytes": 207,
+      "lines": 4
+    },
+    {
+      "path": "apps/shop/src/cart.ts",
+      "bytes": 196,
+      "lines": 6
+    },
+    {
+      "path": "apps/shop/src/money.ts",
+      "bytes": 148,
+      "lines": 2
+    },
+    {
+      "path": "packages/shared/src/money.ts",
+      "bytes": 148,
+      "lines": 2
+    },
+    {
+      "path": "apps/shop/package.json",
+      "bytes": 143,
+      "lines": 5
+    },
+    {
+      "path": "package.json",
+      "bytes": 136,
+      "lines": 6
+    },
+    {
+      "path": "packages/shared/package.json",
+      "bytes": 92,
+      "lines": 5
+    },
+    {
+      "path": "apps/worker/orders.py",
+      "bytes": 86,
+      "lines": 6
+    },
+    {
+      "path": "README.md",
+      "bytes": 84,
+      "lines": 3
+    },
+    {
+      "path": "apps/worker/requirements.txt",
+      "bytes": 82,
+      "lines": 3
+    }
+  ],
+  "dependencies": {
+    "manifests": [
+      "apps/shop/package.json",
+      "apps/worker/requirements.txt",
+      "package.json",
+      "packages/shared/package.json"
+    ],
+    "unique": 6,
+    "entries": [
+      {
+        "ecosystem": "PyPI",
+        "manifest": "apps/worker/requirements.txt",
+        "scope": "runtime",
+        "name": "httpx",
+        "version": ">=0.27,<1"
+      },
+      {
+        "ecosystem": "PyPI",
+        "manifest": "apps/worker/requirements.txt",
+        "scope": "runtime",
+        "name": "pydantic",
+        "version": "==2.10.6"
+      },
+      {
+        "ecosystem": "npm",
+        "manifest": "apps/shop/package.json",
+        "scope": "runtime",
+        "name": "@market/shared",
+        "version": "workspace:*"
+      },
+      {
+        "ecosystem": "npm",
+        "manifest": "package.json",
+        "scope": "dev",
+        "name": "typescript",
+        "version": "~5.7.0"
+      },
+      {
+        "ecosystem": "npm",
+        "manifest": "apps/shop/package.json",
+        "scope": "dev",
+        "name": "vite",
+        "version": "^6.1.0"
+      },
+      {
+        "ecosystem": "npm",
+        "manifest": "apps/shop/package.json",
+        "scope": "runtime",
+        "name": "zod",
+        "version": "^3.23.0"
+      },
+      {
+        "ecosystem": "npm",
+        "manifest": "packages/shared/package.json",
+        "scope": "runtime",
+        "name": "zod",
+        "version": "^4.0.0"
+      }
+    ],
+    "drift": [
+      {
+        "name": "npm/zod",
+        "versions": [
+          "^3.23.0",
+          "^4.0.0"
+        ]
+      }
+    ]
+  },
+  "duplicates": {
+    "redundantBytes": 148,
+    "groups": [
+      {
+        "sha256": "201553e11ac0182f70468a3d0d947dba49f96a7b533bb202e1f3c606c97572b9",
+        "bytes": 148,
+        "redundantBytes": 148,
+        "paths": [
+          "apps/shop/src/money.ts",
+          "packages/shared/src/money.ts"
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "total": 1,
+    "checks": [
+      {
+        "rule": "long-line",
+        "title": "Line exceeds column limit",
+        "count": 0,
+        "examples": []
+      },
+      {
+        "rule": "trailing-space",
+        "title": "Trailing whitespace",
+        "count": 0,
+        "examples": []
+      },
+      {
+        "rule": "mixed-indent",
+        "title": "Mixed tabs and spaces",
+        "count": 0,
+        "examples": []
+      },
+      {
+        "rule": "todo",
+        "title": "TODO or FIXME marker",
+        "count": 1,
+        "examples": [
+          {
+            "path": "apps/shop/src/cart.ts",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "rule": "large-file",
+        "title": "File exceeds line limit",
+        "count": 0,
+        "examples": []
+      },
+      {
+        "rule": "final-newline",
+        "title": "Missing final newline",
+        "count": 0,
+        "examples": []
+      }
+    ]
+  },
+  "git": {
+    "state": "disabled"
+  },
+  "warnings": []
+}

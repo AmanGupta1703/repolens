@@ -2,6 +2,26 @@
 
 The unit of work is a snapshot of one local directory. No checkout, package resolution, network connection or database is necessary.
 
+```mermaid
+flowchart TD
+    CLI[Commander CLI] --> Settings[Resolve root and settings]
+    Settings --> Session[Session]
+    Session --> Scan[Bounded file traversal]
+    Session --> Git[Optional local Git history]
+    Scan --> Metrics[Classify, count, hash and parse]
+    Metrics --> Report[Versioned snapshot]
+    Git --> Report
+    Report --> Terminal[Chalk summary]
+    Report --> Dashboard[Ink dashboard]
+    Report --> Writer[JSON, Markdown or HTML]
+    Report --> Status[Single-scan exit checks]
+    Watch[Chokidar events] --> Queue[Debounced refresh queue]
+    Dashboard -->|Manual refresh| Queue
+    Queue --> Session
+```
+
+## Snapshot lifecycle
+
 1. The command layer resolves a directory, validates settings and chooses a destination. Flags override the JSON configuration. Exclusion lists accumulate.
 2. The scanner prunes directories before descent and limits simultaneous file reads. It delivers relative paths and bounded byte buffers to analyzers. Filesystem races and unreadable entries produce diagnostics. An invalid root or configuration fails the command.
 3. The analysis layer reduces file content to counters, dependency declarations, quality locations and content digests. It retains no file bodies. Git history can run independently. Finalization sorts results to remove dependence on filesystem enumeration or asynchronous scheduling.
@@ -19,6 +39,12 @@ Unit tests exercise policies and aggregation. Integration tests use real directo
 | Filesystem   | `src/core/config.ts`, `scan.ts`, `watch.ts` | Settings validation, directory traversal, scoped ignore rules and refresh queue |
 | Model        | `src/core/analyze.ts`, `src/analysis/`      | Snapshot assembly, file analyzers and bounded Git subprocesses                  |
 | Presentation | `src/output/`, `src/ui/dashboard.tsx`       | Shared metrics, sections, escaping, report publication and interactive state    |
+
+## Failure handling and shutdown
+
+Invalid settings and inaccessible roots fail the initial command. Individual unreadable files, malformed structured manifests and unavailable Git history add diagnostics while other analyzers continue. A refresh failure is reported without clearing the most recent successful result. The observer starts before the initial scan so that concurrent changes can schedule a follow-up.
+
+A refresh builds a new ignore index while the watcher filters events using the previous index. The session replaces that index after the scan completes. Shutdown aborts traversal and Git work, closes the observer, clears queued refresh timers and restores the terminal. A closed output pipe ends the CLI without a stack trace.
 
 ## Cost and extension points
 

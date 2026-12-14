@@ -1,5 +1,7 @@
 # How to read a snapshot
 
+[Language statistics](#language-and-line-counting) · [Dependencies](#dependency-analysis) · [Quality and duplicates](#duplicates-and-quality) · [Git](#git-history) · [JSON fields](#json-schema-version-1)
+
 ## Scope and privacy
 
 A scan walks the selected local directory, including untracked files and dotfiles that pass the filters. It resolves the starting directory once and skips symbolic links, junctions and non-regular entries inside the tree. File paths in reports are relative and use forward slashes. Git commands run locally with a history limit, optional locks and lazy fetching disabled. Use `--no-git` to skip them entirely.
@@ -68,7 +70,26 @@ The command `repolens report . --no-git` prints one UTF-8 JSON document to stdou
 | `git`                                        | `state` is `available`, `outside`, `disabled` or `unavailable`. Available history includes `branch`, `commits`, `truncated`, `authors`, `months` and `recent` |
 | `warnings[]`                                 | `path` and `message`, sorted by path and message                                                                                                              |
 
-For example, this command prints each affected file and line using jq if it is installed.
+### Validate and interpret a report
+
+Use the standalone [Draft 2020-12 JSON Schema](report-v1.schema.json) with a compatible validator. It describes the generated **report**. The separate [configuration schema](../repolens.schema.json) describes the optional input file. The [sample JSON](examples/market.json) has Git disabled. Consumers should branch on the state before accessing optional history fields.
+
+| Git state     | Meaning                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| `available`   | The sample contains zero or more commits. `truncated` means at least one more matching commit exists |
+| `outside`     | The scan root is outside a Git worktree                                                              |
+| `disabled`    | Effective settings turned off Git analytics                                                          |
+| `unavailable` | Git analytics failed. Inspect the warnings array                                                     |
+
+A few checks help when importing the data into another system.
+
+- The sum of `languages[].files` plus `totals.binary` equals `totals.files`. Language byte counts omit binary bytes.
+- The sum of `languages[].lines` equals `totals.lines`. Subtract `totals.blank` to get nonblank lines, which still include comments.
+- Each duplicate group contributes `bytes × (paths.length − 1)` redundant bytes.
+- `quality.total` sums the counts of all rules. It can exceed the number of files and the number of retained examples.
+- For available history, the sums of contributor and monthly counts each equal `git.commits`. `git.recent` contains up to ten entries with `hash`, `author`, `date` and `subject`.
+
+This POSIX shell example prints sampled finding locations using jq if it is installed.
 
 ```sh
 repolens report . | jq -r '.quality.checks[] | .rule as $rule | .examples[] | "\(.path):\(.line) \($rule)"'

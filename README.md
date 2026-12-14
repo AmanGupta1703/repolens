@@ -2,6 +2,28 @@
 
 RepoLens is a local repository analyzer for the terminal and CI. Scan a working tree, explore the results with a keyboard, or save a shareable report. It reads files and local Git history without running package scripts from the scanned project. Analysis needs no registry, account, API key, telemetry, server or database.
 
+[Quick start](#run-from-source) · [CLI reference](#commands-and-options) · [Keyboard controls](#keyboard-controls) · [Configuration](#configuration) · [Automation](docs/automation.md) · [Sample report](docs/examples/market.md)
+
+## Try the sample repository
+
+The bundled shop contains a Python worker, a TypeScript storefront and a shared package. This excerpt comes from `node dist/cli.js tests/fixtures/market --no-git`.
+
+```text
+RepoLens   market
+11 files  ·  45 lines  ·  1.3 KiB  ·  0 binary
+
+Dependencies  6 unique · 4 manifests
+  npm/zod   ^3.23.0  ·  ^4.0.0
+
+Duplicates  1 group · 148 B redundant
+  148 B  apps/shop/src/money.ts  =  packages/shared/src/money.ts
+
+Quality  1 finding
+     1  TODO or FIXME marker  ·  apps/shop/src/cart.ts:4
+```
+
+See the [full Markdown report](docs/examples/market.md) or inspect the [same snapshot as JSON](docs/examples/market.json).
+
 ## Run from source
 
 Use Node.js 22.12.0 or later on a supported release line, npm and optionally Git. Node 24 LTS is a good default. Run these commands from the repository root.
@@ -13,11 +35,15 @@ node dist/cli.js tests/fixtures/market --no-git
 node dist/cli.js dashboard tests/fixtures/market
 ```
 
-The sample shop has 11 files, 6 unique dependencies, two declarations of `zod` with different ranges, a duplicated currency formatter and one TODO. Press `8` in the dashboard, type `/zod` and press Enter. Move between the two declarations with the arrow keys. Press Enter again to see the full manifest path. Press `q` to exit.
+Press `8` in the dashboard, type `/zod` and press Enter. Move between the two declarations with the arrow keys. Press Enter again to see the full manifest path. Press `q` to exit.
 
-For a local command on your PATH, run `npm pack` followed by `npm install --global ./repolens-1.0.0.tgz` if your npm prefix is writable. You can keep using `node dist/cli.js` in place of `repolens` without a global install. The tarball contains the compiled CLI. npm installs its runtime dependencies separately. Check `repolens --version` to confirm the installation.
+Follow the [guided walkthrough](docs/getting-started.md) to reproduce the results, change the scan scope and export all three report formats.
+
+For a command on your PATH, run `npm pack` followed by `npm install --global ./repolens-1.0.0.tgz` if your npm prefix is writable. You can keep using `node dist/cli.js` in place of `repolens` without a global install. The tarball contains the compiled CLI. npm installs its runtime dependencies separately. Check `repolens --version` to confirm the installation.
 
 ## Common tasks
+
+These examples use the installed command. From a source checkout, substitute `node dist/cli.js` for `repolens`.
 
 ```sh
 # Scan the current directory or a specific project
@@ -140,7 +166,7 @@ Unknown fields, invalid JSON, invalid values and non-regular configuration files
 
 Write patterns with `/` on every platform. A bare `*.log` matches at any depth. `/build-output/` targets a top-level directory. `generated/` targets matching directories anywhere. The last matching custom rule wins. Prefix a rule with `!` to undo a previous match in that list. Keep parent directories traversable when re-including children.
 
-RepoLens always skips `.git`, `.hg` and `.svn` metadata. With defaults on, it also excludes common dependencies, build output, caches and local editor directories. The complete list lives in `src/core/scan.ts`. Use `--no-defaults` to inspect those directories. Repository `.gitignore` files form a separate filter with nested scopes. Use `--no-gitignore` to bypass it. Tracked files that match these rules are also skipped. Global Git excludes and ignore files above the scan root have no effect.
+RepoLens always skips `.git`, `.hg` and `.svn` metadata. With defaults on, it also excludes common dependencies, build output, caches and local editor directories. See the [complete list of exclusions and precedence rules](docs/configuration.md#complete-default-exclusions). Use `--no-defaults` to inspect those directories. Repository `.gitignore` files form a separate filter with nested scopes. Use `--no-gitignore` to bypass it. Tracked files that match these rules are also skipped. Global Git excludes and ignore files above the scan root have no effect.
 
 ## Reports and automation
 
@@ -157,8 +183,15 @@ RepoLens refuses to overwrite an existing file unless given `--force`. Report pu
 
 `--fail-on` is for single scans. Multiple checks use OR semantics. The report is written before the failure status is returned. Warnings include unreadable entries and invalid structured manifests. Oversized and deliberately excluded files have separate counters. For a stricter CI policy, check those counters in JSON too.
 
-## Further reading
+## Documentation
 
-- [Analysis details and JSON format](docs/analysis.md)
-- [Architecture and maintenance](docs/architecture.md)
-- [Development, benchmarks and troubleshooting](docs/development.md)
+| Goal                                      | Guide                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Build, install or remove the CLI          | [Getting started](docs/getting-started.md)                                                      |
+| Control scan scope and performance        | [Configuration and exclusions](docs/configuration.md) · [Settings schema](repolens.schema.json) |
+| Interpret metrics and supported manifests | [Analysis rules and limitations](docs/analysis.md)                                              |
+| Use reports in scripts or CI              | [Automation guide](docs/automation.md) · [JSON report schema](docs/report-v1.schema.json)       |
+| Understand which data is collected        | [Security and privacy](SECURITY.md)                                                             |
+| Understand the implementation             | [Architecture and data flow](docs/architecture.md)                                              |
+| Test, benchmark or troubleshoot RepoLens  | [Development and operations](docs/development.md)                                               |
+| Submit a change or report a bug           | [Contributing](CONTRIBUTING.md)                                                                 |

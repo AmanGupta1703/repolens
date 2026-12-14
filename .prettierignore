@@ -3,3 +3,6 @@ coverage
 tests/fixtures
 package-lock.json
 .repolens-reports
+
+docs/examples/market.md
+docs/examples/market.json

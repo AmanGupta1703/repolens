@@ -9,7 +9,9 @@
   "files": [
     "dist",
     "docs",
-    "repolens.schema.json"
+    "repolens.schema.json",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
   ],
   "engines": {
     "node": ">=22.12.0"
