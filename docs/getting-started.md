@@ -4,10 +4,10 @@ This walkthrough uses the included `tests/fixtures/market` workspace. It contain
 
 ## 1. Build the CLI
 
-Use a supported Node.js release from 22.12.0 onward, npm and Git. You need read access to the source repository. From a directory where you keep projects, replace `REPOSITORY_URL` with the Git clone URL of your RepoLens repository.
+Use a supported Node.js release from 22.12.0 onward, npm and Git. You need read access to the source repository. Run these commands from a directory where you keep projects.
 
 ```sh
-git clone REPOSITORY_URL RepoLens
+git clone https://github.com/AmanGupta1703/repolens.git RepoLens
 cd RepoLens
 node --version
 npm ci
